@@ -611,7 +611,7 @@ class CifFile:
                 The number of decimal places to round each position to for the
                 uniqueness comparison. Ideally this should be set to the number of
                 decimal places included in the CIF file, but ``3`` and ``4`` work in
-                most cases. Default value = ``4``
+                most cases. Default value = ``3``
             additional_columns : str | typing.Iterable[str] | None, optional
                 A column name or list of column names from the loop containing
                 the Wyckoff site positions. This data is replicated alongside the atomic
