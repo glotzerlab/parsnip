@@ -354,6 +354,13 @@ def _strip_comments(s: str):
     return s.split("#")[0].strip()
 
 
+def _peek_nonblank(data_iter):
+    """Consume blank/comment lines and peek the next meaningful line."""
+    while (line := data_iter.peek(None)) is not None and _strip_comments(line) == "":
+        next(data_iter)
+    return data_iter.peek(None)
+
+
 def _strip_quotes(s: str):
     return s.replace("'", "").replace('"', "")
 

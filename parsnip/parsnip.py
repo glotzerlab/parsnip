@@ -101,6 +101,7 @@ from parsnip.patterns import (
     _is_data,
     _is_key,
     _lookup_symops,
+    _peek_nonblank,
     _safe_eval,
     _snap_position,
     _strip_comments,
@@ -1032,7 +1033,7 @@ class CifFile:
                     else:
                         continue
 
-                while _is_key(data_iter.peek(None)):
+                while _is_key(_peek_nonblank(data_iter)):
                     peeked = data_iter.peek(None)
                     remainder = (
                         self._cpat["key_list"].sub("", _strip_comments(peeked)).strip()
