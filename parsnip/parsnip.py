@@ -971,6 +971,7 @@ class CifFile:
         for line in data_iter:
             # Combine nonsimple data entries into a single, parseable line =============
             line = _accumulate_nonsimple_data(data_iter, self._strip_comments(line))
+            line = line.lstrip("\ufeff")
 
             # Skip processing if the line contains no data =============================
             if line == "":
