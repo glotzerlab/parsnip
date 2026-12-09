@@ -213,6 +213,8 @@ def _compile_float_eval(str_input: str):
     can be called repeatedly with different coordinates.
     """
     safe_template = _SAFE_TEMPLATE_RE.sub("", str_input.lower())
+    if "**" in safe_template:
+        raise ValueError("Exponentiation is not supported in symmetry operations.")
     return eval(f"lambda x, y, z: {safe_template}", {"__builtins__": {}}, {})  # noqa: S307
 
 
