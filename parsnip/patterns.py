@@ -405,7 +405,10 @@ def _box_from_lengths_and_angles(l1, l2, l3, alpha, beta, gamma):
 
     a3y = (np.cos(alpha) - np.cos(beta) * np.cos(gamma)) / np.sin(gamma)
 
-    lz = l3 * np.sqrt(1 - np.cos(beta) ** 2 - a3y**2)
+    under_sqrt = 1 - np.cos(beta) ** 2 - a3y**2
+    if under_sqrt < 0:
+        raise ValueError("The provided angles can not form a valid box.")
+    lz = l3 * np.sqrt(under_sqrt)
 
     a2x = (l3 * l1 * np.cos(beta)) / lx
     b = l2 * np.cos(gamma)
