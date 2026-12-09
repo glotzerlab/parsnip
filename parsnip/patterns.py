@@ -388,7 +388,6 @@ def _matrix_from_lengths_and_angles(l1, l2, l3, alpha, beta, gamma):
     if under_sqrt < 0:
         raise ValueError("The provided angles can not form a valid box.")
     a3z = np.sqrt(under_sqrt)
-    a2 = np.array([l2 * np.cos(gamma), l2 * np.sin(gamma), 0])
     a3 = np.array([l3 * a3x, l3 * a3y, l3 * a3z])
 
     return np.array([a1, a2, a3])
