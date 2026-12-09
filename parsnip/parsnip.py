@@ -1077,7 +1077,7 @@ class CifFile:
                     _warn_or_err(msg, self._strict)
                     continue
 
-                if not all(len(key) == len(loop_keys[0]) for key in loop_keys):
+                if not all(len(row) == n_cols for row in loop_data):
                     loop_data = np.array([*flatten(loop_data)]).reshape(-1, n_cols)
 
                 if len(loop_data) == 0:
