@@ -35,6 +35,8 @@ def _normalize(string: str | None):
     if string is None:
         return ""
     string = string.strip()
+    if not string:
+        return ""
     if string[0] == '"' and string[-1] == '"':
         string = string.strip('"')
     elif string[0] == "'" and string[-1] == "'":
@@ -47,6 +49,8 @@ def _normalize_hall(string: str | None):
     if string is None:
         return ""
     string = string.strip()
+    if not string:
+        return ""
     if string[0] == '"' and string[-1] == '"':
         string = string.strip('"')
     elif string[0] == "'" and string[-1] == "'":
