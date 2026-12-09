@@ -733,9 +733,6 @@ class CifFile:
             _write_debug_output(
                 unique_fractional, unique_counts, pos, check="Fractional"
             )
-            _write_debug_output(
-                unique_fractional, unique_counts, pos, check="Realspace"
-            )
 
         if additional_columns is None:
             return unrounded_pos[unique_indices]
