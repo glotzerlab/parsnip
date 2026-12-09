@@ -664,7 +664,7 @@ class CifFile:
             raise ValueError(f"Parse mode '{parse_mode}' not in {valid_modes}.")
 
         symops = self.symops
-        symops = symops if symops is not None else "x, y, z"
+        symops = symops if symops is not None else np.array([["x, y, z"]])
 
         if additional_columns is not None:
             # Find the table of Wyckoff positions and compare to keys in additional_data
