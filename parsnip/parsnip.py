@@ -71,7 +71,6 @@ import re
 import warnings
 from collections import defaultdict
 from collections.abc import Iterable
-from fnmatch import filter as fnfilter
 from fnmatch import fnmatch
 from importlib.util import find_spec
 from pathlib import Path
@@ -454,7 +453,11 @@ class CifFile:
         if isinstance(index, str):
             index = self._cpat["bracket"].sub(r"[\1]", index)
             for table, labels in zip(self.loops, self.loop_labels, strict=False):
-                matching_keys = fnfilter(labels, index)
+                matching_keys = [
+                    label
+                    for label in labels
+                    if fnmatch(label.lower(), index.lower())
+                ]
                 match = table[matching_keys]
 
                 if match.size > 0:
