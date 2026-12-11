@@ -52,7 +52,10 @@ def test_read_atom_sites(cif_data):
     parsnip_data = cif_data.file.get_from_loops(cif_data.atom_site_keys)
     gemmi_data = _gemmi_read_table(cif_data.filename, cif_data.atom_site_keys)
     np.testing.assert_array_equal(parsnip_data, gemmi_data)
-    assert (key in cif_data.file.loop_labels for key in cif_data.atom_site_keys)
+    assert all(
+        key in [*flatten(cif_data.file.loop_labels)]
+        for key in cif_data.atom_site_keys
+    )
 
     if "CCDC" in cif_data.filename:
         pytest.xfail("Occupancy data would need to be tiled to match ASE.")

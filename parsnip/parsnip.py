@@ -71,7 +71,6 @@ import re
 import warnings
 from collections import defaultdict
 from collections.abc import Iterable
-from fnmatch import filter as fnfilter
 from fnmatch import fnmatch
 from importlib.util import find_spec
 from pathlib import Path
@@ -102,6 +101,7 @@ from parsnip.patterns import (
     _is_data,
     _is_key,
     _lookup_symops,
+    _peek_nonblank,
     _safe_eval,
     _snap_position,
     _strip_comments,
@@ -454,7 +454,11 @@ class CifFile:
         if isinstance(index, str):
             index = self._cpat["bracket"].sub(r"[\1]", index)
             for table, labels in zip(self.loops, self.loop_labels, strict=False):
-                matching_keys = fnfilter(labels, index)
+                matching_keys = [
+                    label
+                    for label in labels
+                    if fnmatch(label.lower(), index.lower())
+                ]
                 match = table[matching_keys]
 
                 if match.size > 0:
@@ -611,7 +615,7 @@ class CifFile:
                 The number of decimal places to round each position to for the
                 uniqueness comparison. Ideally this should be set to the number of
                 decimal places included in the CIF file, but ``3`` and ``4`` work in
-                most cases. Default value = ``4``
+                most cases. Default value = ``3``
             additional_columns : str | typing.Iterable[str] | None, optional
                 A column name or list of column names from the loop containing
                 the Wyckoff site positions. This data is replicated alongside the atomic
@@ -664,7 +668,7 @@ class CifFile:
             raise ValueError(f"Parse mode '{parse_mode}' not in {valid_modes}.")
 
         symops = self.symops
-        symops = symops if symops is not None else "x, y, z"
+        symops = symops if symops is not None else np.array([["x, y, z"]])
 
         if additional_columns is not None:
             # Find the table of Wyckoff positions and compare to keys in additional_data
@@ -732,9 +736,6 @@ class CifFile:
         if verbose:
             _write_debug_output(
                 unique_fractional, unique_counts, pos, check="Fractional"
-            )
-            _write_debug_output(
-                unique_fractional, unique_counts, pos, check="Realspace"
             )
 
         if additional_columns is None:
@@ -971,6 +972,7 @@ class CifFile:
         for line in data_iter:
             # Combine nonsimple data entries into a single, parseable line =============
             line = _accumulate_nonsimple_data(data_iter, self._strip_comments(line))
+            line = line.lstrip("\ufeff")
 
             # Skip processing if the line contains no data =============================
             if line == "":
@@ -1031,7 +1033,7 @@ class CifFile:
                     else:
                         continue
 
-                while _is_key(data_iter.peek(None)):
+                while _is_key(_peek_nonblank(data_iter)):
                     peeked = data_iter.peek(None)
                     remainder = (
                         self._cpat["key_list"].sub("", _strip_comments(peeked)).strip()
@@ -1077,7 +1079,7 @@ class CifFile:
                     _warn_or_err(msg, self._strict)
                     continue
 
-                if not all(len(key) == len(loop_keys[0]) for key in loop_keys):
+                if not all(len(row) == n_cols for row in loop_data):
                     loop_data = np.array([*flatten(loop_data)]).reshape(-1, n_cols)
 
                 if len(loop_data) == 0:

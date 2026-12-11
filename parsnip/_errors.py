@@ -29,7 +29,7 @@ class ParseWarning(Warning):
         self.message = message
 
     def __str__(self):
-        return repr(self.message)
+        return self.message
 
 
 class ParseError(RuntimeError):
@@ -37,14 +37,14 @@ class ParseError(RuntimeError):
         self.message = message
 
     def __str__(self):
-        return repr(self.message)
+        return self.message
 
 
 def _warn_or_err(msg, strict):
     if strict:
-        raise ValueError(msg)
+        raise ParseError(msg)
     warnings.warn(
-        msg.replace("\n", ""),
+        msg,
         category=ParseWarning,
         stacklevel=2,
     )

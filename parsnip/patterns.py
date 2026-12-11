@@ -35,6 +35,8 @@ def _normalize(string: str | None):
     if string is None:
         return ""
     string = string.strip()
+    if not string:
+        return ""
     if string[0] == '"' and string[-1] == '"':
         string = string.strip('"')
     elif string[0] == "'" and string[-1] == "'":
@@ -47,6 +49,8 @@ def _normalize_hall(string: str | None):
     if string is None:
         return ""
     string = string.strip()
+    if not string:
+        return ""
     if string[0] == '"' and string[-1] == '"':
         string = string.strip('"')
     elif string[0] == "'" and string[-1] == "'":
@@ -213,6 +217,8 @@ def _compile_float_eval(str_input: str):
     can be called repeatedly with different coordinates.
     """
     safe_template = _SAFE_TEMPLATE_RE.sub("", str_input.lower())
+    if "**" in safe_template:
+        raise ValueError("Exponentiation is not supported in symmetry operations.")
     return eval(f"lambda x, y, z: {safe_template}", {"__builtins__": {}}, {})  # noqa: S307
 
 
@@ -348,6 +354,13 @@ def _strip_comments(s: str):
     return s.split("#")[0].strip()
 
 
+def _peek_nonblank(data_iter):
+    """Consume blank/comment lines and peek the next meaningful line."""
+    while (line := data_iter.peek(None)) is not None and _strip_comments(line) == "":
+        next(data_iter)
+    return data_iter.peek(None)
+
+
 def _strip_quotes(s: str):
     return s.replace("'", "").replace('"', "")
 
@@ -388,7 +401,6 @@ def _matrix_from_lengths_and_angles(l1, l2, l3, alpha, beta, gamma):
     if under_sqrt < 0:
         raise ValueError("The provided angles can not form a valid box.")
     a3z = np.sqrt(under_sqrt)
-    a2 = np.array([l2 * np.cos(gamma), l2 * np.sin(gamma), 0])
     a3 = np.array([l3 * a3x, l3 * a3y, l3 * a3z])
 
     return np.array([a1, a2, a3])
@@ -400,7 +412,10 @@ def _box_from_lengths_and_angles(l1, l2, l3, alpha, beta, gamma):
 
     a3y = (np.cos(alpha) - np.cos(beta) * np.cos(gamma)) / np.sin(gamma)
 
-    lz = l3 * np.sqrt(1 - np.cos(beta) ** 2 - a3y**2)
+    under_sqrt = 1 - np.cos(beta) ** 2 - a3y**2
+    if under_sqrt < 0:
+        raise ValueError("The provided angles can not form a valid box.")
+    lz = l3 * np.sqrt(under_sqrt)
 
     a2x = (l3 * l1 * np.cos(beta)) / lx
     b = l2 * np.cos(gamma)

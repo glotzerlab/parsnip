@@ -11,10 +11,10 @@ from . import CifFile
 
 # Set up doctests
 @pytest.fixture(autouse=True)
-def _setup_doctest(doctest_namespace):
+def _setup_doctest(doctest_namespace, monkeypatch):
     import os
 
     if "doc/source" not in os.getcwd():
-        os.chdir("doc/source")
+        monkeypatch.chdir("doc/source")
     doctest_namespace["np"] = np
     doctest_namespace["cif"] = CifFile("example_file.cif")
